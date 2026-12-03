@@ -1,0 +1,61 @@
+<Window x:Class="SteamAccountManager.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf" Title="Steam Account Manager 0.6" Height="790" Width="1280" MinWidth="900" MinHeight="620" Background="#101827" Foreground="White">
+ <Window.Resources>
+  <Style TargetType="Button"><Setter Property="Padding" Value="9,6"/><Setter Property="Margin" Value="0,4"/></Style>
+  <Style TargetType="TextBox"><Setter Property="Padding" Value="6"/><Setter Property="Margin" Value="0,3,0,8"/></Style>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="White"/></Style>
+ </Window.Resources>
+ <Grid Margin="20" x:Name="Root" IsEnabled="False">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="390"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <UniformGrid Columns="2" Margin="0,0,18,8"><Button Content="Contas" Click="ShowAccounts"/><Button Content="Ferramentas" Click="ShowTools"/></UniformGrid>
+  <ScrollViewer x:Name="AccountsPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,18,0">
+   <StackPanel>
+    <TextBlock Text="Steam Account Manager" FontSize="23" FontWeight="SemiBold"/>
+    <TextBlock Text="COFRE LOCAL • V0.6" Foreground="#93C5FD" Margin="0,4,0,18"/>
+    <TextBlock x:Name="Count" Text="Registros" FontSize="16"/>
+    <TextBlock x:Name="Dashboard" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,4,0,6"/>
+    <TextBlock Text="Filtrar por grupo"/><ComboBox x:Name="GroupFilter" SelectionChanged="FilterChanged" Margin="0,4,0,6"/>
+    <TextBlock Text="Filtrar por Steam Guard"/><ComboBox x:Name="GuardFilter" SelectionChanged="FilterChanged" Margin="0,4,0,6"/>
+    <TextBox x:Name="Search" ToolTip="Pesquisar apelido, e-mail ou grupo" TextChanged="SearchChanged"/>
+    <ListBox x:Name="Accounts" DisplayMemberPath="Alias" Height="130" SelectionChanged="Selected" Foreground="#101827"/>
+    <Button Content="Novo registro" Click="NewRecord"/>
+    <TextBlock Text="Apelido"/><TextBox x:Name="Alias" MaxLength="100"/>
+    <TextBlock Text="E-mail associado (opcional)"/><TextBox x:Name="Email" MaxLength="254"/>
+    <TextBlock Text="Grupo (opcional)"/><TextBox x:Name="GroupName" MaxLength="80"/>
+    <TextBlock Text="Steam Guard — situação informada por você"/><ComboBox x:Name="Guard" Margin="0,4,0,8"/>
+    <TextBlock Text="Notas (sem senhas ou códigos)"/><TextBox x:Name="Notes" MaxLength="1000" Height="55" TextWrapping="Wrap" AcceptsReturn="True"/>
+    <UniformGrid Columns="2"><Button Content="Salvar" Click="SaveRecord" Margin="0,4,4,4"/><Button Content="Remover" Click="RemoveRecord"/></UniformGrid>
+   </StackPanel>
+  </ScrollViewer>
+  <ScrollViewer Grid.Row="1" x:Name="ToolsPanel" VerticalScrollBarVisibility="Auto" Margin="0,0,18,0" Visibility="Collapsed">
+   <StackPanel>
+    <TextBlock Text="Ferramentas do cofre" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,12"/>
+    <Button Content="Alterar senha mestra" Click="ChangePassword"/>
+    <Button Content="Exportar somente apelidos (JSON)" Click="ExportAliases"/>
+    <Button Content="Backup local (histórico)" Click="LocalBackup"/>
+    <Button Content="Ver histórico de backups" Click="ShowHistory"/>
+    <Button Content="Exportar backup criptografado" Click="Backup"/>
+    <Button Content="Restaurar backup criptografado" Click="Restore"/>
+    <Button Content="Importar lista JSON v0.1" Click="ImportLegacy"/>
+    <TextBlock x:Name="MailboxStatus" Foreground="#93C5FD" TextWrapping="Wrap"/>
+    <Button Content="Caixa Atomic Mail do registro" Click="OpenMail"/>
+    <Button Content="Caixas associadas" Click="OpenMailDirectory"/>
+    <Button Content="Desvincular caixa" Click="UnlinkMail"/>
+    <Button Content="Configurações e diagnóstico" Click="OpenSettings"/>
+    <TextBlock x:Name="IdleLabel" Text="Bloqueio por inatividade: 5 minutos (fora de diálogos)" Foreground="#93C5FD" TextWrapping="Wrap"/>
+    <Button Content="Bloquear cofre" Click="Lock"/>
+
+   </StackPanel>
+  </ScrollViewer>
+  <TextBlock Grid.Row="2" x:Name="Status" Foreground="#A5B4FC" TextWrapping="Wrap" Margin="0,12,18,0"/>
+  </Grid>
+  <Grid Grid.Column="1">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+    <Button Content="Cadastro oficial (navegador externo)" Click="OpenRegistration" Margin="0,4,8,4"/>
+    <Button Content="Ajuda Steam Guard" Click="OpenGuard"/>
+   </StackPanel>
+   <wv:WebView2 x:Name="Browser" Grid.Row="1"/>
+  </Grid>
+ </Grid>
+</Window>

@@ -1,0 +1,18 @@
+<Window x:Class="SteamAccountManager.MailWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Atomic Mail — consulta de caixa própria" Width="900" Height="530" MinWidth="650" MinHeight="410" WindowStartupLocation="CenterOwner" Background="#101827">
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel>
+   <TextBlock Text="Caixa de entrada • consulta manual" FontSize="22" Foreground="White" FontWeight="SemiBold"/>
+   <TextBlock x:Name="Context" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,6"/>
+   <TextBlock Text="Pasta das credenciais existentes (vínculo opcional)" Foreground="White"/>
+   <DockPanel Margin="0,5"><Button DockPanel.Dock="Right" x:Name="ChooseFolder" Content="Selecionar pasta" Click="SelectFolder" Padding="10,5"/><TextBox x:Name="Folder" IsReadOnly="True" Margin="0,0,8,0" Padding="5"/></DockPanel>
+   <TextBlock Text="Executável Node.js confiável" Foreground="White"/>
+   <DockPanel Margin="0,5"><Button DockPanel.Dock="Right" x:Name="ChooseNode" Content="Selecionar node.exe" Click="SelectNode" Padding="10,5"/><TextBox x:Name="NodePath" IsReadOnly="True" Margin="0,0,8,0" Padding="5"/></DockPanel>
+   <StackPanel Orientation="Horizontal" Margin="0,8"><Button x:Name="LoadMail" Content="Consultar mensagens" Click="Load" Padding="12,6"/><Button x:Name="SaveLink" Content="Salvar vínculo e fechar" Click="SaveAssociation" Margin="8,0,0,0" Padding="12,6"/><Button x:Name="CancelMail" Content="Cancelar" Click="Cancel" IsEnabled="False" Margin="8,0,0,0" Padding="12,6"/></StackPanel>
+  </StackPanel>
+  <DataGrid x:Name="Messages" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" EnableRowVirtualization="True" Margin="0,8">
+   <DataGrid.Columns><DataGridTextColumn Header="Recebido" Binding="{Binding LocalDate}" Width="145"/><DataGridTextColumn Header="Remetente" Binding="{Binding Sender}" Width="210"/><DataGridTextColumn Header="Assunto" Binding="{Binding Subject}" Width="*"/></DataGrid.Columns>
+  </DataGrid>
+  <TextBlock x:Name="MessageStatus" Grid.Row="2" Foreground="#A5B4FC" TextWrapping="Wrap" Text="Selecione somente uma caixa de sua titularidade. Nenhuma mensagem será salva ou modificada."/>
+ </Grid>
+</Window>
