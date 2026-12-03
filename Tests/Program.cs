@@ -26,13 +26,13 @@ try {
     var (after, remaining) = Vault.Open(path, password);
     using (after) Assert(remaining.Single() == record, "invalid save leaves original intact");
     var store = new SqliteVaultStore(Path.Combine(directory, "accounts.db"));
-    var grouped = record with { Group = "EXAMPLE-GROUP-TEST", MailboxFolder = "EXAMPLE-PATH-TEST" };
+    var grouped = record with { Group = "EXAMPLE-GROUP-TEST", MailboxFolder = "EXAMPLE-PATH-TEST", MailboxAccountId = "EXAMPLE-ACCOUNT-ID" };
     store.Initialize(created, [grouped]);
     Assert(store.Exists, "database created");
     var (sqlSession, sqlRecords) = store.Open(password);
     using (sqlSession) Assert(sqlRecords.Single() == grouped, "SQLite round trip");
     var dbText = System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(Path.Combine(directory, "accounts.db")));
-    Assert(!dbText.Contains(grouped.Alias) && !dbText.Contains(grouped.Group) && !dbText.Contains(grouped.Email) && !dbText.Contains(grouped.MailboxFolder), "no plaintext fields in SQLite");
+    Assert(!dbText.Contains(grouped.Alias) && !dbText.Contains(grouped.Group) && !dbText.Contains(grouped.Email) && !dbText.Contains(grouped.MailboxFolder) && !dbText.Contains(grouped.MailboxAccountId), "no plaintext fields in SQLite");
     Reject<CryptographicException>(() => store.Open("wrong-password"));
     Reject<InvalidDataException>(() => store.Save(created, [grouped, grouped]));
     var (unchanged, unchangedRecords) = store.Open(password);
@@ -41,6 +41,10 @@ try {
     var (changed, changedRecords) = store.Open(password);
     using (changed) Assert(changedRecords.Single().Group == "Changed", "SQLite update");
     Reject<IOException>(() => store.Initialize(created, []));
+    Assert(MailRegistration.IsUsername("sample_123") && !MailRegistration.IsUsername("bad;name"), "registration input");
+    var registration = MailRegistration.Parse("""{"inbox":"sample_123@atomicmail.ai","accountId":"example-id","apiKey":"example-secret"}""", "sample_123");
+    Assert(registration.Inbox == "sample_123@atomicmail.ai" && registration.AccountId == "example-id", "registration metadata only");
+    Reject<InvalidDataException>(() => MailRegistration.Parse("""{"inbox":"other@atomicmail.ai","accountId":"example-id"}""", "sample_123"));
     var mail = MailMetadataParser.Parse("""{"methodResponses":[["Email/query",{"ids":["sample"]},"q0"],["Email/get",{"list":[{"from":[{"email":"sender@example.invalid"}],"subject":"Example","receivedAt":"2026-12-02T12:00:00Z"},{"from":[],"subject":null}]},"g0"]]}""");
     Assert(mail.Count == 2 && mail[0].Sender == "sender@example.invalid" && mail[0].Subject == "Example" && mail[0].ReceivedAt.HasValue, "JMAP metadata parsed");
     Assert(mail[1].Sender == "(Desconhecido)" && mail[1].ReceivedAt is null, "JMAP missing fields");

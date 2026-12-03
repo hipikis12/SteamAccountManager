@@ -74,7 +74,7 @@ public sealed class Vault : IDisposable
         if (records.Count > MaxRecords) throw new InvalidDataException("Limite de registros excedido.");
         var ids = new HashSet<Guid>(); var aliases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var r in records) {
-            if (r is null || r.Id == Guid.Empty || !ids.Add(r.Id) || string.IsNullOrWhiteSpace(r.Alias) || r.Alias.Length > 100 || r.Alias != r.Alias.Trim() || !aliases.Add(r.Alias) || r.Email is null || r.Email.Length > 254 || r.Notes is null || r.Notes.Length > 1000 || r.Group is null || r.Group.Length > 80 || r.Group != r.Group.Trim() || (r.MailboxFolder is null || r.MailboxFolder.Length > 1024 || r.MailboxFolder.Any(char.IsControl)) || !AccountRecord.Statuses.Contains(r.GuardStatus))
+            if (r is null || r.Id == Guid.Empty || !ids.Add(r.Id) || string.IsNullOrWhiteSpace(r.Alias) || r.Alias.Length > 100 || r.Alias != r.Alias.Trim() || !aliases.Add(r.Alias) || r.Email is null || r.Email.Length > 254 || r.Notes is null || r.Notes.Length > 1000 || r.Group is null || r.Group.Length > 80 || r.Group != r.Group.Trim() || (r.MailboxFolder is null || r.MailboxFolder.Length > 1024 || r.MailboxFolder.Any(char.IsControl)) || r.MailboxAccountId is null || r.MailboxAccountId.Length > 256 || r.MailboxAccountId.Any(char.IsControl) || !AccountRecord.Statuses.Contains(r.GuardStatus))
                 throw new InvalidDataException("Registro inválido ou apelido duplicado.");
         }
     }

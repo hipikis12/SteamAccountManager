@@ -2,14 +2,14 @@
 [Setup]
 AppId=SteamAccountManager.LocalDesktop
 AppName=SteamAccountManager
-AppVersion=0.6.0
+AppVersion=0.7.0
 DefaultDirName={localappdata}\Programs\SteamAccountManager
 DefaultGroupName=SteamAccountManager
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\artifacts\installer
-OutputBaseFilename=SteamAccountManager-0.6.0-Setup
+OutputBaseFilename=SteamAccountManager-0.7.0-Setup
 Compression=lzma2
 SolidCompression=yes
 

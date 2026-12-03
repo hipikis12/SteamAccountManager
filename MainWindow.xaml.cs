@@ -141,7 +141,7 @@ public partial class MainWindow : Window
     private void SaveRecord(object sender, RoutedEventArgs e)
     {
         try {
-            var row = new AccountRecord(editing ?? Guid.NewGuid(), Alias.Text.Trim(), Email.Text.Trim(), Guard.SelectedItem as string ?? AccountRecord.Statuses[0], Notes.Text.Trim(), GroupName.Text.Trim(), records.FirstOrDefault(r => r.Id == editing)?.MailboxFolder ?? "");
+            var row = new AccountRecord(editing ?? Guid.NewGuid(), Alias.Text.Trim(), Email.Text.Trim(), Guard.SelectedItem as string ?? AccountRecord.Statuses[0], Notes.Text.Trim(), GroupName.Text.Trim(), records.FirstOrDefault(r => r.Id == editing)?.MailboxFolder ?? "", records.FirstOrDefault(r => r.Id == editing)?.MailboxAccountId ?? "");
             var next = records.Where(r => r.Id != row.Id).Append(row).ToList();
             Persist(next); editing = row.Id; Refresh(); UpdateMailboxLabel(records.FirstOrDefault(r => r.Id == editing)); Status.Text = "Registro salvo no cofre."; Journal.Write("record_saved");
         } catch (Exception ex) { Status.Text = ex.Message; }
@@ -272,9 +272,11 @@ public partial class MainWindow : Window
             if (records.Any(r => r.Id != selected.Id && string.Equals(r.MailboxFolder, path, StringComparison.OrdinalIgnoreCase))) {
                 Status.Text = "Esta pasta já está associada a outro registro."; return;
             }
-            Persist(records.Select(r => r.Id == selected.Id ? r with { MailboxFolder = path } : r).ToList());
+            var registration = window.SavedRegistration;
+            Persist(records.Select(r => r.Id == selected.Id ? r with { MailboxFolder = path, Email = registration?.Inbox ?? r.Email, MailboxAccountId = registration?.AccountId ?? (string.Equals(path, r.MailboxFolder, StringComparison.OrdinalIgnoreCase) ? r.MailboxAccountId : "") } : r).ToList());
+            if (registration is not null && editing == selected.Id) Email.Text = registration.Inbox;
             UpdateMailboxLabel(records.FirstOrDefault(r => r.Id == editing));
-            Journal.Write("mailbox_linked"); Status.Text = "Referência local salva; identidade da caixa não verificada.";
+            Journal.Write("mailbox_linked"); Status.Text = registration is null ? "Referência local salva; identidade da caixa não verificada." : "Endereço, identificador e pasta salvos no cofre.";
         } catch (Exception) { Status.Text = "Não foi possível salvar a associação."; }
     }
     private void UpdateMailboxLabel(AccountRecord? record)
@@ -286,7 +288,7 @@ public partial class MainWindow : Window
         if (editing is not Guid id || vault is null) return;
         using var pause = PauseIdle();
         if (MessageBox.Show(this, "Remover apenas o vínculo local, sem apagar a caixa?", "Desvincular", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-        try { Persist(records.Select(r => r.Id == id ? r with { MailboxFolder = "" } : r).ToList()); UpdateMailboxLabel(records.FirstOrDefault(r => r.Id == editing)); Journal.Write("mailbox_unlinked"); }
+        try { Persist(records.Select(r => r.Id == id ? r with { MailboxFolder = "", MailboxAccountId = "" } : r).ToList()); UpdateMailboxLabel(records.FirstOrDefault(r => r.Id == editing)); Journal.Write("mailbox_unlinked"); }
         catch (Exception) { Status.Text = "Não foi possível remover a associação."; }
     }
     private void OpenMailDirectory(object sender, RoutedEventArgs e)

@@ -1,4 +1,4 @@
-# Steam Account Manager v0.6.0
+# Steam Account Manager v0.7.0
 Aplicativo desktop WPF para Windows para organizar registros de contas próprias. Interface em português, pesquisa, edição, e-mail associado, notas e estado do Steam Guard informado manualmente. Não é um criador automatizado de contas.
 
 ## Executar
@@ -50,3 +50,12 @@ A integração segue a documentação em https://docs.atomicmail.ai/skill-instal
 - Limitações: não há bloqueio durante diálogo modal, caixa de entrada embutida, auditoria independente, ativação de Steam Guard ou automação de cadastro. Não há publicação confirmada no GitHub.
 
 O bloqueio é reavaliado ao encerrar o último diálogo caso o intervalo já tenha expirado. Isso não impede acesso enquanto um diálogo continua aberto.
+
+## Novidades v0.7.0 — registro individual de caixa Atomic Mail
+- A versão 0.6.0 foi compilada com sucesso no GitHub Actions (execução 47024688166). Esta nova versão ainda precisa passar pela compilação.
+- Na janela Caixa Atomic Mail, informe um nome escolhido por você, selecione `scheduled` ou `on-demand` e clique em Registrar caixa. Escolha uma pasta nova e vazia, fora do repositório Git, e confirme. O aplicativo usa o CLI previamente instalado/cacheado, sem shell nem instalação automática.
+- Ao confirmar o resultado, clique em Salvar vínculo e fechar. O endereço retornado, accountId e referência da pasta são gravados no cofre criptografado. A consulta de metadados continua manual. Não há geração aleatória, registro em lote, tentativas automáticas, extração de códigos ou encadeamento com cadastro Steam.
+- `credentials.json`, `session.jwt` e `capability.jwt` são geridos pelo CLI na pasta escolhida. São dados sensíveis; não entram nos backups do cofre. Preserve-os separadamente em armazenamento protegido; o backup de registros sozinho não restaura acesso à caixa. Nunca envie esses arquivos ao GitHub.
+- `scheduled` não inicia agendamento por si só; configure o agendamento diário em um host compatível conforme documentação ou consulte manualmente. O aplicativo não agenda o CLI.
+- O parser aceita a resposta JSON documentada com inbox e accountId no nível superior. Se o CLI retornar uma forma diferente ou ocorrer timeout, preserve a pasta e confira o resultado manualmente antes de tentar novamente. Nenhum registro real foi criado durante a autoria.
+- Testes de validação do nome, parser, rejeição de identidade divergente e persistência criptografada do identificador adicionados, ainda não executados.
